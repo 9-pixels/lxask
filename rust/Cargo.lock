@@ -297,9 +297,9 @@ dependencies = [
 
 [[package]]
 name = "llama-cpp-2"
-version = "0.1.160"
+version = "0.1.161"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b98e9f0971b7454a25a550f0bd4577f35b94570be32f8f8dc08d94f4cb2873fe"
+checksum = "7e5249e590eab4a5015ba35cf078a4548b941e841ef8024310c3a10b2edb7179"
 dependencies = [
  "enumflags2",
  "llama-cpp-sys-2",
@@ -330,17 +330,18 @@ checksum = "f9f8bd3e56ce4dfc153cf470fffbfa98c7620958b312ca5c3a4b8d5181fd13c6"
 
 [[package]]
 name = "lxask"
-version = "1.5.11"
+version = "1.5.18"
 dependencies = [
  "libc",
  "lxask-core",
  "lxask-llm",
+ "lxask-sec",
  "serde_json",
 ]
 
 [[package]]
 name = "lxask-core"
-version = "1.5.11"
+version = "1.5.18"
 dependencies = [
  "fancy-regex",
  "half",
@@ -349,7 +350,7 @@ dependencies = [
 
 [[package]]
 name = "lxask-llm"
-version = "1.5.11"
+version = "1.5.18"
 dependencies = [
  "llama-cpp-2",
  "llama-cpp-sys-2",
@@ -358,10 +359,21 @@ dependencies = [
 
 [[package]]
 name = "lxask-py"
-version = "1.5.11"
+version = "1.5.18"
 dependencies = [
  "lxask-core",
  "pyo3",
+]
+
+[[package]]
+name = "lxask-sec"
+version = "1.5.18"
+dependencies = [
+ "half",
+ "lxask-core",
+ "rusqlite",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -576,6 +588,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
 dependencies = [
  "serde_core",
+ "serde_derive",
 ]
 
 [[package]]

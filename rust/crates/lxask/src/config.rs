@@ -9,6 +9,12 @@ pub const INDEX_FILENAME: &str = "docs.sqlite";
 pub const ADAPTER_FILENAME: &str = "restrict.gguf";
 /// the precision adapter for every question the restriction adapter does not take
 pub const PRECISION_FILENAME: &str = "precision.gguf";
+/// SecAsk's adapter, used only by `lxask sec`
+pub const SECURITY_FILENAME: &str = "security.gguf";
+/// SecAsk's own documentation index, built on first `lxask sec` use
+pub const SEC_INDEX_FILENAME: &str = "secask.sqlite";
+/// SecAsk's tool catalogue: an optional download (`lxask sec --install`), not bundled
+pub const SEC_PACK_FILENAME: &str = "secask-pack.json";
 
 /// `LXASK_*` names also read their old `LINU_*` spelling (lxask_core::setting).
 fn env(name: &str) -> Option<String> {
@@ -70,6 +76,24 @@ pub fn precision_adapter_path() -> Option<PathBuf> {
     Some(resolve("LXASK_PRECISION", PRECISION_FILENAME)).filter(|path| path.exists())
 }
 
+/// SecAsk's adapter, if there is one; LXASK_SECURITY=off answers without it.
+pub fn security_adapter_path() -> Option<PathBuf> {
+    if env("LXASK_SECURITY").as_deref() == Some("off") {
+        return None;
+    }
+    Some(resolve("LXASK_SECURITY", SECURITY_FILENAME)).filter(|path| path.exists())
+}
+
+/// SecAsk's documentation index, built from the installed catalogue when missing or stale.
+pub fn sec_index_path() -> PathBuf {
+    resolve("LXASK_SEC_INDEX", SEC_INDEX_FILENAME)
+}
+
+/// SecAsk's tool catalogue pack, downloaded by `lxask sec --install`.
+pub fn sec_pack_path() -> PathBuf {
+    resolve("LXASK_SEC_PACK", SEC_PACK_FILENAME)
+}
+
 /// the choices install.sh asked for, as `key = value` lines
 pub const SETTINGS_FILENAME: &str = "settings";
 
@@ -124,6 +148,14 @@ pub fn update_check() -> bool {
 /// nothing says so.
 pub fn verify() -> bool {
     setting("LXASK_VERIFY", "verify").as_deref().and_then(truthy).unwrap_or(true)
+}
+
+pub fn history() -> bool {
+    setting("LXASK_HISTORY", "history").as_deref().and_then(truthy).unwrap_or(true)
+}
+
+pub fn explain_only() -> bool {
+    std::fs::read_to_string(data_home().join("install-profile")).is_ok_and(|s| s.trim() == "explain-only")
 }
 
 /// The catalogue in the index at `index`, reading this machine's manual pages too

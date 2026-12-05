@@ -7,6 +7,14 @@ lxask "what you want to do"
 Say what you want, the way you would ask a colleague. Name the files, sizes, ages
 and ports you mean: lxask checks that they appear in the command.
 
+## Welcome screen
+
+Run `lxask` with no arguments for a compact local quick-start screen. It shows the
+version, install profile, full-install requirements (about 1.1 GB disk and 1.3 GB
+RAM while loaded), and the most useful commands. It does not load the model, start
+a server, check for updates, or inspect your machine. Use `lxask --doctor` for the
+full local-installation check.
+
 ## Reading an answer
 
 ```
@@ -44,7 +52,7 @@ Common `unverified` lines:
 | `foo: not a known Linux command` | no manual or tldr page knows the program |
 | `pbcopy: not a Linux command` | a macOS or BSD command |
 | `the request says '.log'; the command does not have it` | a detail you named is missing |
-| `the request says without lsof; the command uses it` | it used a program you ruled out |
+| `the request says without lsof; the command uses it` | lxask withheld the command because it used a program you ruled out |
 | `the second look judges this answer wrong: ...` | the model, asked again with the documentation, doubts the answer does what you asked |
 
 lxask has already tried up to three answers before showing one with such a line —
@@ -74,6 +82,24 @@ $ lxask "find the busiest process, see what files it has open, and stop it grace
 Each part becomes its own step, answered on its own. Words in capitals like `PID`
 are for you to fill in from the step before. A `note:` at the end says if something
 you asked for is in none of the commands.
+
+## Refine the last answer
+
+```sh
+lxask "find files larger than 100 MB in ~/Downloads"
+lxask --refine "only .zip files, newest first"
+lxask --refine "make that 250 MB"
+```
+
+Each edit uses this terminal's previous successful ordinary request and answer.
+Read the revised request above the result to check the scope. If lxask asks for
+clarification, retry `--refine` with a more specific edit. A fresh ordinary
+question starts a new turn. A remote client keeps its own turn locally.
+
+Session records are owner-readable files under `$LXASK_HOME/sessions`. Remove this
+directory to clear them. Scripts without a terminal can set `LXASK_SESSION` to a
+unique name (letters, digits, underscores or hyphens). Set `LXASK_HISTORY=off`
+or `history = off` in settings to disable saving answers and refinement.
 
 ## Ruling a program out
 
@@ -131,6 +157,11 @@ untouched. Nothing is run. As with answers, an option the documentation says not
 about gets no line rather than an invented one, and `unverified:` marks what the
 manual does not know.
 
+With the shell integration below, you can also explain a command while editing it.
+For example, type `du -sh . | sort -h` at the prompt, press **Ctrl+X**, then **Ctrl+G**.
+The explanation appears above the prompt. You can continue editing at the same
+cursor position. This shortcut uses the documentation index and works without a model.
+
 ## Straight into your prompt (Ctrl+G)
 
 Add one line to your shell's startup file:
@@ -148,24 +179,11 @@ $ count the lines in data.txt          <- you type this, then Ctrl+G
 $ wc -l data.txt                       <- the line is now the command
 ```
 
-The command waits on your prompt, to edit or run with Enter; nothing runs by itself.
-What lxask says about it (`unverified:`, `warning:`, a step it had no command for, a
-`note:` that the request names something no command has) is printed above the prompt, and
-then the command comes commented out, so Enter does nothing until you have read it and
-deleted the `#`:
-
-```
-$ delete all .tmp files in this folder           <- Ctrl+G
-lxask: delete all .tmp files in this folder
-warning: deletes every file the find expression matches
-the command is commented out because of the notes above: read it, then delete the # to run it
-$ # find . -type f -name '*.tmp' -exec rm {} \;
-```
-
-(In zsh, Enter on such a line says `command not found: #` unless `setopt
-interactivecomments` is set; either way nothing runs.) A request with several steps
-becomes one line joined by `&&`. When lxask asks back or answers about itself, your line
-stays as you typed it.
+A clean single-line command replaces the request and waits for you to edit or run it.
+For a warning, an unverified detail, a multi-line command, or several steps, the
+widget displays the full answer above the prompt and keeps your original input.
+For example, if step two needs a PID from step one, read the first result before
+choosing a value for the next command. A clarification also keeps the input.
 
 With `lxask --serve` running, Ctrl+G answers in a few seconds. To use another key,
 bind the widget yourself: `bind -x '"\C-x\C-l": __lxask_widget'` (bash),
@@ -284,6 +302,8 @@ Without a link: open an issue with the "Bad answer" template on
 
 | option | does |
 |---|---|
+| `--refine EDIT` | revise the last answer in this terminal |
+| `--doctor` | check install profile, local assets, and configured server mode |
 | `--no-explain` | print only the commands |
 | `--command-only` | print only the command line (steps joined by `&&`), commented out (`# `) when it has an `unverified:`, a `warning:`, a `note:` or a step with no command; notes on stderr |
 | `--explain COMMAND` | explain and check a command you already have, below |
